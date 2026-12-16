@@ -17,6 +17,7 @@ WORK = "skills/beyondseo-work/"
 # Do not ship unreviewed files from a working copy, even in the plugin subdirectory.
 PLUGIN_FILES = (
     "plugin.json",
+    "README.md",
     ".minimax-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     "LICENSE",
@@ -73,10 +74,15 @@ def full_plugin(files, source):
         "and report tools. The assistant can review supplied evidence without running code."
     )
     manifests["plugin.json"] = json.dumps(portable, indent=2, ensure_ascii=False).encode()
-    # Keep every playbook, script, report and asset. The standalone install receipt
-    # only describes the original layout and cannot be reused in this wrapper.
-    omitted = {".gitignore", "assets/README.md", "beyondseo-install.json"}
-    payload = {}
+    # Reserve space for the plugin README and manifests. Leave out Git-only
+    # housekeeping, asset notes and the standalone installer's layout-specific receipt.
+    omitted = {
+        ".gitignore",
+        "assets/README.md",
+        "scripts/check_release.py",
+        "beyondseo-install.json",
+    }
+    payload = {"README.md": files["README.md"]}
     for name, data in source.items():
         if name in omitted:
             continue

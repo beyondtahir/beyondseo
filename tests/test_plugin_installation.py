@@ -53,7 +53,8 @@ class WorkInstallationTests(unittest.TestCase):
             self.assertLessEqual(len(skill.namelist()), 200)
             self.assertIn(entry, plugin.namelist())
             self.assertEqual(
-                {n for n in plugin.namelist() if not n.startswith("skills/beyondseo/")}, manifests
+                {n for n in plugin.namelist() if not n.startswith("skills/beyondseo/")},
+                manifests | {"README.md"},
             )
             for name in plugin.namelist():
                 self.assertFalse((plugin.getinfo(name).external_attr >> 16) & 0o111)
@@ -96,7 +97,12 @@ class WorkInstallationTests(unittest.TestCase):
                 if path.endswith("/posting-sites.json"):
                     data = json.loads(plugin.read("skills/" + name))
                     self.assertEqual(data["sites"], json.loads(original.read(name)))
-                elif path not in {".gitignore", "assets/README.md", "beyondseo-install.json"}:
+                elif path not in {
+                    ".gitignore",
+                    "assets/README.md",
+                    "scripts/check_release.py",
+                    "beyondseo-install.json",
+                }:
                     self.assertEqual(plugin.read("skills/" + name), original.read(name))
             with tempfile.TemporaryDirectory() as target:
                 plugin.extractall(target)

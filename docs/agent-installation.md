@@ -147,7 +147,7 @@ After setup, the launcher hands off to the installed runtime before checking the
 
 ## Claude Code
 
-For the compact Work plugin, enter `/plugin marketplace add beyondtahir/beyondseo` and then `/plugin install beyondseo@beyondtahir`. Reopen the session and check the enabled plugin. For the full native skill use the alternative below.
+In Claude Code 2.1.275 or later, install the compact Work plugin with `/plugin install beyondseo --marketplace beyondtahir/beyondseo`. On older versions, use `/plugin marketplace add beyondtahir/beyondseo` and then `/plugin install beyondseo@beyondtahir`. Reopen the session and check the enabled plugin. For the full native skill use the alternative below.
 
 ```sh
 python3 scripts/install_skill.py --host claude-code --setup
