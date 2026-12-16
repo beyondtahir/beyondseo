@@ -6,7 +6,7 @@ body:
     id: host
     attributes:
       label: Which assistant?
-      options: [ChatGPT Work, Claude website or desktop, Claude Code, Codex, Hermes Agent, OpenClaw, Another assistant]
+      options: [ChatGPT Work, MiniMax, Claude website or desktop, Claude Code, Codex, Hermes Agent, OpenClaw, Another assistant]
     validations:
       required: true
   - type: input
@@ -20,7 +20,7 @@ body:
     id: stage
     attributes:
       label: Which step failed?
-      options: [Download or extraction, Skill save or upload, Skill missing from list, Python setup, Browser setup, First crawl]
+      options: [Download or extraction, Plugin import, Plugin missing from list, Skill save or upload, Skill missing from list, Python setup, Browser setup, First crawl]
     validations:
       required: true
   - type: textarea
@@ -34,4 +34,4 @@ body:
     id: method
     attributes:
       label: Installation method
-      description: Name the downloaded asset or paste the command/prompt you used. State whether BeyondSEO appears in the skill list and whether doctor ran.
+      description: Name the downloaded asset or paste the command/prompt you used. State whether BeyondSEO appears in Plugins or Skills. Only the full crawler has a doctor command.

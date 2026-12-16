@@ -1,0 +1,8 @@
+{
+  "name": "beyondtahir",
+  "description": "Beyond Tahir’s SEO tools for AI assistants.",
+  "owner": { "name": "Muhammad Tahir Ashraf" },
+  "plugins": [
+    { "name": "beyondseo", "source": "./plugins/beyondseo" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "beyondseo",
+  "version": "2.13.0",
+  "description": "Review website SEO and plan content and backlinks from pages or text. No terminal setup is required.",
+  "author": { "name": "Muhammad Tahir Ashraf" },
+  "repository": "https://github.com/beyondtahir/beyondseo",
+  "license": "MIT"
+}

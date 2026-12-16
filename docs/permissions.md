@@ -2,7 +2,11 @@
 
 BeyondSEO is a collection of SEO instructions, references and Python source. The same package supports audits, content planning, competitors, backlinks and optional reviewed website changes. Installation needs no website credentials or SEO-service API key.
 
-## Files in the skill bundle
+## Work skill and plugin
+
+The Work ZIP contains Markdown instructions, a posting-site reference and the license. The plugin ZIP wraps the same workflow in plugin manifests. The single-file download combines the instructions and reference for one chat. These downloads contain no executable code, installation hooks, MCP server or account connection. Your assistant controls file access, browsing and persistence. Only supply information you are authorized to share there.
+
+## Files in the full skill bundle
 
 The upload archive has one `beyondseo/` folder containing `SKILL.md`, `src/`, `scripts/`, `playbooks/`, `references/`, `docs/`, `examples/`, artwork, license and project information. All native crawler and editing code is included as readable source. The backlink catalog contains public candidate websites, not credentials or acquired backlinks.
 

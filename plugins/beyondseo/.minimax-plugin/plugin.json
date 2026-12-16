@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "beyondseo",
+  "displayName": "BeyondSEO",
+  "version": "2.13.0",
+  "description": "Review website SEO, compare competitors and plan content and backlinks from public pages or supplied text.",
+  "author": "Muhammad Tahir Ashraf",
+  "category": "Business",
+  "exampleQueries": [
+    "Review my homepage and give me three SEO fixes I can verify.",
+    "Compare these two service pages and show where mine could answer customers better."
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": ["skills/beyondseo-work/SKILL.md"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "beyondtahir",
+  "interface": { "displayName": "Beyond Tahir" },
+  "plugins": [
+    {
+      "name": "beyondseo",
+      "source": { "source": "local", "path": "./plugins/beyondseo" },
+      "category": "Business & Operations"
+    }
+  ]
+}

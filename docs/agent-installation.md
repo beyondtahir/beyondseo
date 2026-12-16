@@ -1,10 +1,16 @@
 # Install BeyondSEO in your assistant
 
-Choose the app you actually use. **Claude on the web, Claude Code and ChatGPT Work have different installation steps.** BeyondSEO contains the complete SEO workflow, backlink library and native crawler; no scraping-service account or SEO API key is required. Your assistant's normal model usage still applies.
+**For normal chat or Work mode**, [download the Work skill ZIP](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip) in your browser. Choose your app’s skill upload option and select the ZIP. Open a fresh chat and select **beyondseo-work**. The assistant uses its own page reader or the evidence you provide. There is no separate browser, Python or terminal setup.
+
+**If there is no installer**, [download the single Markdown file](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md). Attach it or paste its contents into the conversation and ask, “Follow BeyondSEO and review this page.” Include a URL or paste the page. This works for that chat only.
+
+**Quick check** — In a fresh chat, select the saved skill or plugin. Ask “What version of BeyondSEO are you using? Suggest a title for this sample text using only its facts. We bake sourdough in Leeds.” Check the version and that the title uses the supplied facts. To confirm persistent installation, also check the app's own list. A plausible answer alone cannot establish installation.
 
 | Your app | Start here |
 |---|---|
-| ChatGPT Work | [Upload the skill ZIP](#chatgpt-work) |
+| ChatGPT | [Skills, plugins or a single attachment](#chatgpt-work) |
+| MiniMax | [Import from GitHub or use a file](#minimax) |
+| Any app with a plugin importer | [Install a plugin](#install-a-plugin) |
 | Claude website / desktop / Cowork | [Upload the skill bundle](#claude-website-and-desktop-skills) |
 | Claude Code | [One local installation command](#claude-code) |
 | Codex | [One local installation command](#codex) |
@@ -15,60 +21,50 @@ Choose the app you actually use. **Claude on the web, Claude Code and ChatGPT Wo
 | Vercel / v0 project | [Install in the agent managing the project](#vercel-and-v0-projects) |
 | Another assistant | [Check its capabilities](#other-assistants) |
 
-## If your assistant can install from GitHub
+## Install a plugin
 
-If your assistant can download from GitHub and save skills, paste this request. For ChatGPT Work or Claude Desktop, the upload route below avoids a GitHub download inside the assistant.
+Use [beyondseo-plugin.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-plugin.zip) if the app explicitly accepts **plugin ZIPs**. If the app accepts an extracted plugin directory, choose the folder containing `plugin.json`. If it takes a GitHub plugin subdirectory, use `plugins/beyondseo` inside `https://github.com/beyondtahir/beyondseo`. Select **BeyondSEO** in a new task.
+
+The plugin and Work skill provide the same workflow and backlink reference. Pick one. Neither uses an external server or runs installation scripts. These GitHub downloads do not create a public directory listing. Installing a plugin on a desktop does not automatically save it to every cloud workspace.
+
+### If an assistant offers installation tools
+
+Paste this request in the target assistant:
 
 ```text
-Install BeyondSEO from https://github.com/beyondtahir/beyondseo in the
-assistant I am using. Follow docs/agent-installation.md for this host.
-Use the complete skill bundle, register it through this app's supported
-skill controls, and confirm it appears in my Skills list.
-Set up the native crawler in a permitted execution environment and run
-doctor. Report skill registration, HTTP readiness and browser readiness
-separately. If a step fails, show the exact error and resolve that step.
-
+Install BeyondSEO from https://github.com/beyondtahir/beyondseo in this app.
+Use its plugin importer or import the beyondseo-work skill. Check that it
+is enabled in this app. Keep existing installations. If saving is unavailable,
+use the Work instructions you can read in this chat or give me the
+one-file download link.
+Do not start a crawl or change my computer.
 ```
 
-This asks the assistant to do the setup for you. It can use its supported importer or download the complete bundle and follow the matching steps below. Confirm that the skill is actually saved; reading a GitHub page alone does not install it. If the app offers manual uploads, use the ready-made ZIP. You do not need to install another SEO plugin.
+Use a supported importer. For GitHub skill pickers choose `plugins/beyondseo/skills/beyondseo-work`. For desktop and cloud tools, confirm which machine the tools actually operate on. A refusal to write a personal skills folder only affects that route. Do not send users to a global directory, ask for full disk access or remove shared links for a chat installation.
 
 ## ChatGPT Work
 
-### Upload the bundle directly
+1. If [Skills](https://chatgpt.com/skills) offers **Add skill → Upload from your computer**, select [beyondseo-work.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip). Use `@beyondseo-work` in a fresh chat. Labels depend on workspace settings.
+2. If you use **Plugins**, select an existing BeyondSEO entry in your workspace if available. For workspaces with [Plugin Creator](https://learn.chatgpt.com/docs/build-plugins), attach [beyondseo-plugin.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-plugin.zip) to Plugin Creator and ask it to create a private skills-only plugin from the package. Check the created plugin and select **Install** if prompted. A normal attachment alone does not install it.
+3. If neither control is available, use the [one-file chat option](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md). No Mac reinstall is needed.
 
-1. Download the [official skill ZIP](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-skill.zip) in your browser.
-2. Open [ChatGPT Skills](https://chatgpt.com/skills). Choose **Add skill → Upload from your computer**. If your account shows Skills under Plugins or Customize, use that entry instead.
-3. Choose the downloaded skill ZIP. If BeyondSEO is already saved, choose **Replace existing** when prompted. Check that BeyondSEO appears under **Installed** and that you can open `SKILL.md` and a supporting file.
-4. Choose **Try in chat**, use the **Work** surface, and ask it to run the installation check below. A saved skill and a working crawler are separate results.
+For a team, a workspace admin can [import the GitHub marketplace](https://learn.chatgpt.com/docs/enterprise/plugin-management) from `https://github.com/beyondtahir/beyondseo` with the path left empty. Check the import result and make BeyondSEO available to the intended users. They can then select it in Plugins. Workspace availability and public listing are separate.
 
-Labels and availability can vary by account and workspace. If the skill appears under Installed but its files won't open, record the preview error and check again in a fresh Work task. A visible entry alone does not confirm that the files can be read or that the crawler can run.
+### Optional full skill in Work
 
-For a complete bundle update, use the archive importer above. Uploading a ZIP as a chat attachment or as one supporting file in the editor does not replace the skill's contents. After replacement, start a fresh Work task: an already running task may still hold the previous mounted copy.
+For native crawling and generated reports, use the [full skill ZIP](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-skill.zip) in the skill uploader. It contains `beyondseo/SKILL.md` and Python source. When updating this full skill, use **Replace existing** if offered. Start a fresh task and check the version, playbook and `scripts/run.py` access. Only prepare the [native runtime](#crawler-setup-in-a-hosted-environment) when execution is supported. A chat with only skill list/read controls cannot persist an installation itself. Keep using the working skill if one is already registered.
 
-### Ask Work to install from GitHub
+## MiniMax
 
-Alternatively, paste this into Work:
+In **Plugins · Skills**, use the skill import option if available. For a GitHub skill importer that accepts a folder, use [the Work skill folder](https://github.com/beyondtahir/beyondseo/tree/main/plugins/beyondseo/skills/beyondseo-work). If the picker only accepts a repository, enter `https://github.com/beyondtahir/beyondseo` and look for **beyondseo-work**. Some importers find only the full `beyondseo` skill at the repository root. Use the Work ZIP in that case. For a skill ZIP picker, choose [beyondseo-work.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip). For plugin import, choose the [plugin package](#install-a-plugin). Open a fresh task and verify the enabled entry. [Work and Coding modes](https://code.minimax.io/docs/code/workflows/modes) use the same underlying agent capabilities.
 
-```text
-Install BeyondSEO from https://github.com/beyondtahir/beyondseo as a reusable
-Work skill. Read docs/agent-installation.md and docs/permissions.md first.
-Use the complete beyondseo/ skill bundle, including its Python source,
-scripts, playbooks and backlink catalog. Use the workspace's supported
-skill-save tools and confirm it appears in my Skills list.
+If only marketplace browsing is offered, use the [one-file chat option](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md). The [MiniMax marketplace](https://code.minimax.io/docs/code/agents/plugins) has its own review process. For MiniMax Code CLI, extract the plugin ZIP inside `<data-dir>/plugins/beyondseo/` with `plugin.json` directly inside that folder. The [default data directory](https://code.minimax.io/docs/cli/configuration) is `~/.minimax`. Verify with `mcode plugin list -m local`. Leave any existing installation intact until you have checked its location and version.
 
-Then set up the crawler in this Work execution environment. If the skill
-folder cannot host executable files, use scripts/setup.py --venv with a
-host-approved writable execution folder and scripts/run.py --runtime
-with the same folder. Run doctor. Report skill registration, HTTP readiness
-and browser readiness separately. If a step fails, show its exact error
-and investigate that step; a format check alone is not installation success.
-```
-
-Work needs access to all bundled files and its supported skill-save controls. A GitHub URL provides a source to import; it is not itself an installation endpoint. After saving, find BeyondSEO in the skill picker and select it with `@` where available. Open a fresh task and ask it to read the bundled backlink catalog to confirm the resources were retained.
-
-OpenAI distinguishes workspace skills from local filesystem skills. A copy on your computer does not register a cloud Work skill. Use the installation controls available in your workspace; a normal chat attachment may only make the files available to that conversation. [Skill authoring](https://learn.chatgpt.com/docs/build-skills) · [Workspace and local controls](https://learn.chatgpt.com/docs/enterprise/skills).
+## Full skill troubleshooting
 
 ### When Work cannot save or run it
+
+If you only need an ordinary chat workflow, use the [Work download or single file](#install-beyondseo-in-your-assistant). The following runtime checks apply to the full package.
 
 | Error | What the assistant should do |
 |---|---|
@@ -104,7 +100,7 @@ The assistant handles [capturing and importing the pages](browser-search.md#cont
 
 ## Claude website and desktop Skills
 
-This route also covers Claude Cowork through its Skills controls.
+For chat and Cowork, first try [beyondseo-work.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip) with the Skills uploader. Check for `beyondseo-work` in a new chat. Choose the full workflow below if you need the Python crawler.
 
 Check the actual account capabilities separately. Saving a skill and running it in Claude Chat does not establish Cowork access; if Cowork displays an upgrade requirement, report that feature as unavailable on that account. BeyondSEO does not change the subscription or require an upgrade merely to use another available execution route.
 
@@ -150,6 +146,8 @@ After setup, the launcher hands off to the installed runtime before checking the
 
 ## Claude Code
 
+For the Work plugin, enter `/plugin marketplace add beyondtahir/beyondseo` and then `/plugin install beyondseo@beyondtahir`. Reopen the session and check the enabled plugin. For the full native skill use the alternative below.
+
 ```sh
 python3 scripts/install_skill.py --host claude-code --setup
 ```
@@ -163,6 +161,8 @@ This starts with the HTTP crawler. For native JavaScript rendering, add `--with-
 [Claude Code skills](https://code.claude.com/docs/en/skills).
 
 ## Codex
+
+For the Work plugin in Codex CLI, use `codex plugin marketplace add beyondtahir/beyondseo` and `codex plugin add beyondseo@beyondtahir`. Verify with `codex plugin list`. For the full native skill use the alternative below.
 
 ```sh
 python3 scripts/install_skill.py --host codex --setup
@@ -219,17 +219,17 @@ For a normal writable local skill folder, `python3 scripts/setup.py` uses its ow
 
 ## Know when installation is complete
 
-Ask your assistant:
+For the Work plugin or skill use the [quick check](#install-beyondseo-in-your-assistant). It has no native runtime to diagnose.
+
+For the full skill, ask your assistant:
 
 ```text
 Check my BeyondSEO installation. Can you find the skill in this host's
 Skills list, read its bundled backlink catalog, and run its native doctor?
-Report each result separately. Then crawl https://example.com with a
-maximum of two pages and save the evidence outside the skill folder.
-Tell me whether HTTP and JavaScript rendering actually worked.
+Report each result separately. Do not contact a website.
 ```
 
-Check registration, access to bundled files, HTTP readiness, browser readiness and public page access separately. Use `doctor --no-browser` for HTTP-only setup. A skipped browser shows as untested. Check the crawl’s saved coverage and errors to see which pages were read.
+Check registration, access to bundled files, HTTP readiness, browser readiness and public page access separately. Use `doctor --no-browser` for HTTP-only setup. A skipped browser shows as untested. Only check access to a real site when the user requests it.
 
 ## Updates and existing installations
 
@@ -238,6 +238,8 @@ Running the same local install again is safe: an identical installation is repor
 Use `--dry-run` to preview without writing or downloading anything. Use `--dest "/exact/path/beyondseo"` for a custom skill location. This is a filesystem installer; it does not save a ChatGPT workspace skill or change host settings. For web uploads, use the host's supported update controls and avoid leaving two enabled versions.
 
 ## Other assistants
+
+Start with the [Work skill](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip). If the app expects a folder, extract it and select the directory containing `SKILL.md`. For a Markdown-only app, attach or paste the [one-file version](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md). Installing permanently requires a save or import feature in that assistant.
 
 A host that reads the Agent Skills format can load the workflow. Full native crawling additionally requires accessible source files, Python 3.10+, permitted network access and, for rendered pages, Chromium execution. Register the complete folder using that host's documented controls, then run the checks above. Compatibility with the format is not a promise of every agent's save permissions, tools or operating environment.
 

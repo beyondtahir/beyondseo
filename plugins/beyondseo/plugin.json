@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "beyondseo",
+  "version": "2.13.0",
+  "description": "Review SEO, compare competing pages and plan content and backlinks using the evidence available in your assistant.",
+  "author": { "name": "Muhammad Tahir Ashraf", "url": "https://beyondtahir.com" },
+  "repository": "https://github.com/beyondtahir/beyondseo",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BeyondSEO",
+        "shortDescription": "SEO audits and content plans",
+        "longDescription": "Review a website or pasted page copy, compare competing pages, and get prioritized fixes with examples. Uses your assistant’s available tools and supplied evidence. No terminal, separate account or Python setup is required. The optional native crawler is distributed separately.",
+        "category": "Business & Operations",
+        "websiteURL": "https://github.com/beyondtahir/beyondseo",
+        "supportURL": "https://github.com/beyondtahir/beyondseo/issues",
+        "defaultPrompt": [
+          "Review my homepage and give me three SEO fixes I can verify.",
+          "Compare these two service pages and show where mine could answer customers better.",
+          "Suggest a title, opening paragraph and internal links for this article."
+        ]
+      }
+    }
+  }
+}

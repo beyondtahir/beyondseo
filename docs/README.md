@@ -2,7 +2,7 @@
 
 Start with the task you want to complete. Each guide connects the commands, evidence and decisions needed for that job.
 
-New in 2.12.0: start with the basic crawler, add Chromium when you need local JavaScript rendering, and continue from page evidence if the native runtime cannot connect. Read [what changed](../CHANGELOG.md) or [start with a question](../README.md#common-questions).
+[Install BeyondSEO for Work](agent-installation.md) with a skill ZIP or plugin. If your assistant has no installer, use the one-file chat version. The full Python crawler is still available separately. See [what changed](../CHANGELOG.md).
 
 ## Start using BeyondSEO
 

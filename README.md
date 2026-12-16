@@ -36,18 +36,17 @@
 
 ### Use it in your assistant
 
-Choose your app. You can start by pasting this request into an assistant with installation tools:
+**[Download BeyondSEO for Work](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip)**. In your assistant, open **Skills → Add or Import** and select the ZIP. Start a new chat, choose **beyondseo-work** and try the prompt below. No terminal or Python setup is needed.
 
-```text
-Install BeyondSEO from https://github.com/beyondtahir/beyondseo.
-Follow docs/agent-installation.md for my app. Confirm the skill is saved,
-set up its crawler in an allowed runtime, and check that it can run.
-Then use BeyondSEO to audit my website.
-```
+> Use BeyondSEO to review my homepage at https://example.com and give me three fixes I can verify.
 
-**Using ChatGPT Work or Claude Desktop?** Use the skill ZIP and your app’s upload controls. Claude Code uses the local install command in its guide.
+Replace the example URL with your own. If your assistant cannot open websites, paste the page text.
 
-**Choose your assistant:**
+- **Your app asks for a plugin?** Import [the plugin ZIP](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-plugin.zip) where supported. [ChatGPT, MiniMax and other apps](docs/agent-installation.md#install-a-plugin) have different import controls.
+- **No install button?** Attach [this one file](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md) or paste its contents with your request. This works for the current chat.
+- **Need the native crawler?** Get the [full skill](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-skill.zip) with Python source and reports. Keep an existing working installation.
+
+**[Install in ChatGPT](docs/agent-installation.md#chatgpt-work) · [Install in MiniMax](docs/agent-installation.md#minimax) · [Copy the install prompt](docs/agent-installation.md#if-an-assistant-offers-installation-tools)**
 
 <p align="center">
   <a href="docs/agent-installation.md#claude-code"><img src="https://img.shields.io/badge/Claude_Code-install-151515?style=for-the-badge" alt="Install in Claude Code"></a>
@@ -62,12 +61,12 @@ Then use BeyondSEO to audit my website.
 </p>
 
 <p align="center">
-  <a href="https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-skill.zip"><img src="https://img.shields.io/badge/Download_the_skill_ZIP-991B1B?style=for-the-badge&logo=github&logoColor=white" height="44" alt="Download the latest skill ZIP"></a>
+  <a href="https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip"><img src="https://img.shields.io/badge/Download_the_skill_ZIP-991B1B?style=for-the-badge&logo=github&logoColor=white" height="44" alt="Download the latest skill ZIP"></a>
 </p>
 
 [Full installation guide](docs/agent-installation.md) | [Permissions](docs/permissions.md)
 
-For app uploads, use the named **skill ZIP**. GitHub's source ZIP is for extraction, not direct skill upload. The prompt is a request to your host, not a universal installer: supported skill controls, model access and runtime permissions still apply. Vercel hosting itself does not install or run skills.
+Use one download that matches your app. GitHub’s automatic source archive is for developers. The Work package uses the pages and files the assistant can read. Uploading a package does not grant access to a computer, browser or website.
 
 <details>
 <summary><strong>Prefer the terminal? Four commands to start.</strong></summary>
@@ -387,7 +386,9 @@ Ask BeyondSEO to apply the agreed on-site plan through your agent's available ed
 
 ### Easier setup, even when a site won't load
 
-**New in 2.12:** the basic crawler starts without a Chromium download. For a site that needs JavaScript, BeyondSEO can use a browser your assistant already has access to, or you can add local browser support for unattended jobs. If the workspace's crawler can't reach a site, BeyondSEO can continue from public pages its tools can open and tell you exactly what it could check.
+**New in 2.13** — [Install BeyondSEO for Work](#quick-start) without a terminal. Plugin import, skill upload and single-file chat use are supported separately.
+
+**The native crawler** starts without a Chromium download. For a site that needs JavaScript, BeyondSEO can use a browser your assistant already has access to, or you can add local browser support for unattended jobs. If the workspace's crawler can't reach a site, BeyondSEO can continue from public pages its tools can open and tell you exactly what it could check.
 
 ### Meet your more capable SEO house
 
@@ -470,14 +471,14 @@ The native crawler needs no API key or paid scraping subscription and makes no l
 <details>
 <summary><strong>Which assistants can I use?</strong></summary>
 
-There are guides for ChatGPT Work, Claude Desktop/Cowork, Claude Code, Codex, Hermes, OpenClaw, Cursor and agents managing Lovable or Vercel/v0 projects. They have different skill, browser and execution controls. BeyondSEO checks what the current environment can actually do. A guide does not mean every account has identical access; Vercel hosting itself does not run a skill. [Choose your assistant](#use-it-in-your-assistant).
+There are guides for ChatGPT Work, MiniMax, Claude Desktop/Cowork, Claude Code, Codex, Hermes, OpenClaw, Cursor and agents managing Lovable or Vercel/v0 projects. They have different skill, browser and execution controls. BeyondSEO checks what the current environment can actually do. A guide does not mean every account has identical access; Vercel hosting itself does not run a skill. [Choose your assistant](#use-it-in-your-assistant).
 
 </details>
 
 <details>
 <summary><strong>What is the easiest way to install it?</strong></summary>
 
-Use the matching guide and the named release skill ZIP for apps that accept uploads. In an assistant with installation tools, you can paste the repository URL and ask it to follow the guide. Reading a GitHub page alone does not save a skill. Confirm both that BeyondSEO appears in the host's skill controls and that its engine can run. Local engine setup needs Python 3.10+; Python 3.12 is recommended. [Step-by-step installation](docs/agent-installation.md).
+[Start with the Work download](#quick-start). Use the skill uploader or the plugin importer offered by your app. Without either, attach the single Markdown file to a chat. An installed skill appears in your app’s list and can be selected in a fresh chat. The full crawler has a separate runtime check.
 
 </details>
 

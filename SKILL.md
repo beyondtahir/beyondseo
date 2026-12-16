@@ -2,7 +2,7 @@
 name: beyondseo
 description: Audit websites, apply authorised SEO improvements and plan content, competitors and backlinks with evidence, design checks and optional project monitoring.
 metadata:
-  version: 2.12.0
+  version: 2.13.0
   author: Muhammad Tahir Ashraf — Beyond Tahir
 ---
 
@@ -12,9 +12,13 @@ Help people understand their website, improve it and see what changed. Use every
 
 ## Run in the available host
 
+For installation, identify the requested destination first. Default to the current assistant when the user gives only the repository URL. Use its supported importer. For ordinary Work sessions, follow [the Work download and plugin routes](docs/agent-installation.md#install-a-plugin). Do not begin by cloning into a global directory, requesting broader permissions or installing Python. A cloud task cannot assume access to a local Mac. Verify the actual target and preserve existing installations and shared links. Offer the one-file workflow if persistent saving is unavailable. Never claim an attachment was registered.
+
+If the full runtime is unavailable, use available host tools or user-provided evidence directly, even when the capture importer cannot run. Do not block an evidence review on Python, Chromium, GitHub access or local setup. Identify the material actually inspected and leave unavailable measurements unknown. Only the native workflow below requires the launcher.
+
 For an installation request, follow [the host-specific guide](docs/agent-installation.md), including Cursor, Lovable workspace imports and agents managing Vercel projects. Confirm registration in the host's skill list separately from the crawler's runtime check. A format check or successful folder copy is not proof of workspace acceptance. For GitHub DNS or proxy errors, follow that guide’s specific upload and network guidance; report skill registration and live crawler access separately. Report the actual failed operation and error when a save or setup fails. Read [permissions and runtime requirements](docs/permissions.md) for package review and hosted execution. Installation does not authorize a website crawl, account access or publishing.
 
-Check the host's actual browser/fetch capability before choosing runtime setup. Start with `setup.py` (installer: `--setup`) and `run.py doctor --no-browser`. The default installs the HTTP crawler without Chromium. Reuse a permitted host browser when available. Add native browser support when its rendering is actually needed. The assistant chooses this route from observed capabilities; do not make the user select a browser or mistake an optional browser check for failure of a working HTTP engine.
+For native crawler setup, check the host's actual browser/fetch capability. Start with `setup.py` (installer: `--setup`) and `run.py doctor --no-browser`. The default installs the HTTP crawler without Chromium. Reuse a permitted host browser when available. Add native browser support when its rendering is actually needed. The assistant chooses this route from observed capabilities; do not make the user select a browser or mistake an optional browser check for failure of a working HTTP engine.
 
 When the user supplies a Lighthouse JSON report, use [the lab review](docs/operations.md#review-a-saved-lighthouse-report) and distinguish lab data from field data and TBT from INP. When the user supplies a Search Console CSV, follow [search performance review](docs/operations.md#review-search-console-exports) to import it privately, match exact saved page captures where available and compare compatible periods without inventing query-to-page relationships or results. Read [questions and capabilities](docs/questions.md) for introductions. Resolve the skill root from this file. Use the host's available file and shell tools; no particular connector or tool name is required. Check `python3 /absolute/skill/path/scripts/run.py doctor` (Windows: `py -3`) in the actual execution environment before crawling. The launcher supports a local `.venv` or an explicit `--runtime` in a host-approved execution folder. If Python, networking or browser execution is unavailable, use supplied evidence and label the limitation; never simulate a successful crawl. Load only references needed for the request. The native CLI uses no model tokens or API keys; assistant reasoning still uses the host's model.
 
