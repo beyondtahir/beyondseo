@@ -1,0 +1,36 @@
+name: Stage BeyondSEO 2.13.1 downloads
+on:
+  push:
+    branches: [release/beyondseo-v2.13.1]
+    paths: [.github/workflows/stage-beyondseo-2131.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'beyondtahir/beyondseo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ddd3243e749a78a9491ab12f013f91a9730eadd3
+          persist-credentials: false
+      - name: Build the tested checkout and compare every file with the reviewed checksums
+        run: |
+          set -eu
+          python3 tools/build_release.py --out "$RUNNER_TEMP/downloads"
+          cd "$RUNNER_TEMP/downloads"
+          echo "cdedfcb378f1feb29d1e4ba5e0820e5d6b7bd78602e93067db0b1fc113656dbe  SHA256SUMS" | sha256sum --check
+          echo "0da08cd109396e311c858447b0e73e4ffc05d73f03550f132fbf08d8903c7643  beyondseo-skill.zip.sha256" | sha256sum --check
+          sha256sum --check SHA256SUMS
+      - name: Attach the verified downloads to the existing draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api repos/beyondtahir/beyondseo/releases/484533666 |
+            jq -e '.draft and .tag_name == "v2.13.1" and .target_commitish == "ddd3243e749a78a9491ab12f013f91a9730eadd3" and (.assets | length == 0)'
+          cd "$RUNNER_TEMP/downloads"
+          gh release upload v2.13.1 --repo beyondtahir/beyondseo \
+            beyondseo-work.zip beyondseo-plugin.zip beyondseo-work.md \
+            beyondseo-skill.zip beyondseo.skill beyondseo-skill.zip.sha256 SHA256SUMS
