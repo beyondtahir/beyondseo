@@ -25,7 +25,7 @@
 
 Use [beyondseo-plugin.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-plugin.zip) if the app explicitly accepts **plugin ZIPs**. If the app accepts an extracted plugin directory, choose the folder containing `plugin.json`. If it takes a GitHub plugin subdirectory, use `plugins/beyondseo` inside `https://github.com/beyondtahir/beyondseo`. Select **BeyondSEO** in a new task.
 
-The plugin and Work skill provide the same workflow and backlink reference. Pick one. Neither uses an external server or runs installation scripts. These GitHub downloads do not create a public directory listing. Installing a plugin on a desktop does not automatically save it to every cloud workspace.
+The Work ZIP includes all playbooks, guides, templates and the backlink catalog, with no Python required. The full plugin ZIP includes the native crawler and report generator as well. Pick one. No code runs automatically on import. The compact GitHub marketplace entry offers the chat instructions and backlink table without the full download. These GitHub downloads do not create a public directory listing. Installing a plugin on a desktop does not automatically save it to every cloud workspace.
 
 ### If an assistant offers installation tools
 
@@ -33,14 +33,15 @@ Paste this request in the target assistant:
 
 ```text
 Install BeyondSEO from https://github.com/beyondtahir/beyondseo in this app.
-Use its plugin importer or import the beyondseo-work skill. Check that it
+Use the Work ZIP for a skill uploader or the full plugin ZIP for a
+plugin importer. Keep all playbooks and reference files. Check that it
 is enabled in this app. Keep existing installations. If saving is unavailable,
 use the Work instructions you can read in this chat or give me the
 one-file download link.
 Do not start a crawl or change my computer.
 ```
 
-Use a supported importer. For GitHub skill pickers choose `plugins/beyondseo/skills/beyondseo-work`. For desktop and cloud tools, confirm which machine the tools actually operate on. A refusal to write a personal skills folder only affects that route. Do not send users to a global directory, ask for full disk access or remove shared links for a chat installation.
+Use a supported importer. When the ZIP importer is unavailable and a compact install is acceptable, choose `plugins/beyondseo/skills/beyondseo-work`. For desktop and cloud tools, confirm which machine the tools actually operate on. A refusal to write a personal skills folder only affects that route. Do not send users to a global directory, ask for full disk access or remove shared links for a chat installation.
 
 ## ChatGPT Work
 
@@ -56,7 +57,7 @@ For native crawling and generated reports, use the [full skill ZIP](https://gith
 
 ## MiniMax
 
-In **Plugins · Skills**, use the skill import option if available. For a GitHub skill importer that accepts a folder, use [the Work skill folder](https://github.com/beyondtahir/beyondseo/tree/main/plugins/beyondseo/skills/beyondseo-work). If the picker only accepts a repository, enter `https://github.com/beyondtahir/beyondseo` and look for **beyondseo-work**. Some importers find only the full `beyondseo` skill at the repository root. Use the Work ZIP in that case. For a skill ZIP picker, choose [beyondseo-work.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip). For plugin import, choose the [plugin package](#install-a-plugin). Open a fresh task and verify the enabled entry. [Work and Coding modes](https://code.minimax.io/docs/code/workflows/modes) use the same underlying agent capabilities.
+In **Plugins · Skills**, import [beyondseo-work.zip](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip) with the skill uploader if available. For a compact installation in a GitHub skill importer that accepts a folder, use [the Work skill folder](https://github.com/beyondtahir/beyondseo/tree/main/plugins/beyondseo/skills/beyondseo-work). If the picker only accepts a repository, enter `https://github.com/beyondtahir/beyondseo` and look for **beyondseo-work**. Some importers find only the native `beyondseo` skill at the root. For plugin import, choose the [plugin package](#install-a-plugin). Open a fresh task and verify the enabled entry. [Work and Coding modes](https://code.minimax.io/docs/code/workflows/modes) use the same underlying agent capabilities.
 
 If only marketplace browsing is offered, use the [one-file chat option](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md). The [MiniMax marketplace](https://code.minimax.io/docs/code/agents/plugins) has its own review process. For MiniMax Code CLI, extract the plugin ZIP inside `<data-dir>/plugins/beyondseo/` with `plugin.json` directly inside that folder. The [default data directory](https://code.minimax.io/docs/cli/configuration) is `~/.minimax`. Verify with `mcode plugin list -m local`. Leave any existing installation intact until you have checked its location and version.
 
@@ -146,7 +147,7 @@ After setup, the launcher hands off to the installed runtime before checking the
 
 ## Claude Code
 
-For the Work plugin, enter `/plugin marketplace add beyondtahir/beyondseo` and then `/plugin install beyondseo@beyondtahir`. Reopen the session and check the enabled plugin. For the full native skill use the alternative below.
+For the compact Work plugin, enter `/plugin marketplace add beyondtahir/beyondseo` and then `/plugin install beyondseo@beyondtahir`. Reopen the session and check the enabled plugin. For the full native skill use the alternative below.
 
 ```sh
 python3 scripts/install_skill.py --host claude-code --setup
@@ -162,7 +163,7 @@ This starts with the HTTP crawler. For native JavaScript rendering, add `--with-
 
 ## Codex
 
-For the Work plugin in Codex CLI, use `codex plugin marketplace add beyondtahir/beyondseo` and `codex plugin add beyondseo@beyondtahir`. Verify with `codex plugin list`. For the full native skill use the alternative below.
+For the compact Work plugin in Codex CLI, use `codex plugin marketplace add beyondtahir/beyondseo` and `codex plugin add beyondseo@beyondtahir`. Verify with `codex plugin list`. For the full native skill use the alternative below.
 
 ```sh
 python3 scripts/install_skill.py --host codex --setup
@@ -219,9 +220,9 @@ For a normal writable local skill folder, `python3 scripts/setup.py` uses its ow
 
 ## Know when installation is complete
 
-For the Work plugin or skill use the [quick check](#install-beyondseo-in-your-assistant). It has no native runtime to diagnose.
+For the compact plugin or Work skill use the [quick check](#install-beyondseo-in-your-assistant). It has no native runtime to diagnose.
 
-For the full skill, ask your assistant:
+For the full plugin ZIP or native skill, ask your assistant:
 
 ```text
 Check my BeyondSEO installation. Can you find the skill in this host's

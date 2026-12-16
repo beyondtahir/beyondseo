@@ -4,7 +4,9 @@ BeyondSEO is a collection of SEO instructions, references and Python source. The
 
 ## Work skill and plugin
 
-The Work ZIP contains Markdown instructions, a posting-site reference and the license. The plugin ZIP wraps the same workflow in plugin manifests. The single-file download combines the instructions and reference for one chat. These downloads contain no executable code, installation hooks, MCP server or account connection. Your assistant controls file access, browsing and persistence. Only supply information you are authorized to share there.
+The Work ZIP includes the playbooks, reference guides, templates, examples and backlink data as Markdown, JSON and CSV, plus the license. The compact plugin in the repository and the single-file download provide the core instructions and posting-site table. These versions contain no executable code, installation hooks, MCP server or account connection. Your assistant controls file access, browsing and persistence. Only supply information you are authorized to share there.
+
+The full **plugin ZIP** uses `skills/beyondseo/` and includes the optional native Python tools described below. Its three manifests declare one skill and no automatic setup. Its posting catalog wraps the same records in a JSON object for MiniMax.
 
 ## Files in the full skill bundle
 

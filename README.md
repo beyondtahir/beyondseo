@@ -36,15 +36,15 @@
 
 ### Use it in your assistant
 
-**[Download BeyondSEO for Work](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip)**. In your assistant, open **Skills → Add or Import** and select the ZIP. Start a new chat, choose **beyondseo-work** and try the prompt below. No terminal or Python setup is needed.
+**[Download BeyondSEO for Work](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.zip)**. In your assistant, open **Skills → Add or Import** and select the ZIP. Start a new chat, choose **beyondseo-work** and try the prompt below. All playbooks and the backlink library are included. No terminal or Python setup is needed.
 
 > Use BeyondSEO to review my homepage at https://example.com and give me three fixes I can verify.
 
 Replace the example URL with your own. If your assistant cannot open websites, paste the page text.
 
-- **Your app asks for a plugin?** Import [the plugin ZIP](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-plugin.zip) where supported. [ChatGPT, MiniMax and other apps](docs/agent-installation.md#install-a-plugin) have different import controls.
-- **No install button?** Attach [this one file](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md) or paste its contents with your request. This works for the current chat.
-- **Need the native crawler?** Get the [full skill](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-skill.zip) with Python source and reports. Keep an existing working installation.
+- **Your app asks for a plugin?** Import [the full plugin ZIP](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-plugin.zip) where supported. [ChatGPT, MiniMax and other apps](docs/agent-installation.md#install-a-plugin) have different import controls.
+- **No install button?** Attach [this one file](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-work.md) or paste its contents with your request. This compact version works for the current chat.
+- **Need the native crawler in a skill uploader?** Get the [full skill](https://github.com/beyondtahir/beyondseo/releases/latest/download/beyondseo-skill.zip) with Python source and reports. Keep an existing working installation.
 
 **[Install in ChatGPT](docs/agent-installation.md#chatgpt-work) · [Install in MiniMax](docs/agent-installation.md#minimax) · [Copy the install prompt](docs/agent-installation.md#if-an-assistant-offers-installation-tools)**
 

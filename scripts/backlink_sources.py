@@ -15,6 +15,8 @@ CATALOG = ROOT / "playbooks/backlink-system/posting-sites.json"
 
 def load_sources(platform="", category="", kind="", status="", path=CATALOG):
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
+    if isinstance(rows, dict):
+        rows = rows["sites"]  # Plugin importers such as MiniMax require a JSON object root.
     return [
         r
         for r in rows

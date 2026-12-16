@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,48 @@ def work_files(root, version):
     return files
 
 
+def full_plugin(files, source):
+    """Wrap the same native skill for plugin pickers while staying within 200 entries."""
+    manifests = {name: data for name, data in files.items() if name.endswith("plugin.json")}
+    mini_path = ".minimax-plugin/plugin.json"
+    mini = json.loads(manifests[mini_path])
+    mini["skills"] = ["skills/beyondseo/SKILL.md"]
+    manifests[mini_path] = json.dumps(mini, indent=2, ensure_ascii=False).encode()
+    portable = json.loads(manifests["plugin.json"])
+    portable["extensions"]["com.openai"]["interface"]["longDescription"] = (
+        "Review public pages or supplied content, compare competitors and plan SEO improvements. "
+        "Includes all BeyondSEO playbooks, the backlink library and the optional Python crawler "
+        "and report tools. The assistant can review supplied evidence without running code."
+    )
+    manifests["plugin.json"] = json.dumps(portable, indent=2, ensure_ascii=False).encode()
+    # Keep every playbook, script, report and asset. The standalone install receipt
+    # only describes the original layout and cannot be reused in this wrapper.
+    omitted = {".gitignore", "assets/README.md", "beyondseo-install.json"}
+    payload = {}
+    for name, data in source.items():
+        if name in omitted:
+            continue
+        if name == "playbooks/backlink-system/posting-sites.json":
+            # MiniMax requires object roots for JSON documents, including data files.
+            data = b'{"sites":' + data + b"}\n"
+        payload["skills/beyondseo/" + name] = data
+    return {**manifests, **payload}
+
+
+def work_skill(files, source):
+    """Keep the complete reference library available without any executable files."""
+    payload = {
+        name: data
+        for name, data in source.items()
+        if name.endswith((".md", ".csv", ".json"))
+        and name not in {"SKILL.md", "beyondseo-install.json", "assets/README.md"}
+    }
+    payload["SKILL.md"] = files[WORK + "SKILL.md"]
+    payload["LICENSE"] = files["LICENSE"]
+    payload["references/posting-sites.md"] = files[WORK + "references/posting-sites.md"]
+    return {"beyondseo-work/" + name: data for name, data in payload.items()}
+
+
 def build_release(output):
     output = output.expanduser().resolve()
     if output.is_relative_to(ROOT):
@@ -68,10 +111,10 @@ def build_release(output):
     full = output / "beyondseo-skill.zip"
     build(ROOT, full)
     (output / "beyondseo.skill").write_bytes(full.read_bytes())
-    write_zip(output / "beyondseo-plugin.zip", files)
-    skill = {k.removeprefix("skills/"): v for k, v in files.items() if k.startswith(WORK)}
-    skill["beyondseo-work/LICENSE"] = files["LICENSE"]
-    write_zip(output / "beyondseo-work.zip", skill)
+    with zipfile.ZipFile(full) as archive:
+        source = {n.removeprefix("beyondseo/"): archive.read(n) for n in archive.namelist()}
+    write_zip(output / "beyondseo-plugin.zip", full_plugin(files, source))
+    write_zip(output / "beyondseo-work.zip", work_skill(files, source))
     # One attachment for hosts without a skill registry. Keep the reference inline.
     (output / "beyondseo-work.md").write_bytes(
         files[WORK + "SKILL.md"]

@@ -4,7 +4,7 @@
 
 16 December 2026
 
-- Upload `beyondseo-work.zip` as a skill or use `beyondseo-plugin.zip` in a compatible plugin importer. Both include the same instructions and 206 posting opportunities and use the assistant’s own tools.
+- Upload `beyondseo-work.zip` as a skill or use `beyondseo-plugin.zip` in a compatible plugin importer. Both include the full playbook library and 206 posting opportunities. The plugin ZIP also includes the optional native crawler and report generator.
 - Attach `beyondseo-work.md` to use the workflow in one conversation when the app cannot save skills. The full crawler and report tools remain in `beyondseo-skill.zip` and `beyondseo.skill`.
 - Add repository marketplaces for Codex and Claude Code and package metadata for MiniMax. Check the app’s installed list independently of local computer access and optional crawler setup.
 - Build and test the downloads together, including archive paths, file contents, version consistency and checksums.

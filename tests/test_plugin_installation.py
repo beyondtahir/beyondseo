@@ -27,7 +27,7 @@ class WorkInstallationTests(unittest.TestCase):
         ]
         subprocess.run(cls.command, cwd=temp.name, check=True, capture_output=True)
 
-    def test_marketplaces_resolve_to_the_same_real_plugin(self):
+    def test_marketplaces_resolve_to_the_same_workflow(self):
         for folder in (".agents/plugins", ".claude-plugin"):
             market = json.loads((ROOT / folder / "marketplace.json").read_text(encoding="utf-8"))
             self.assertEqual(market["name"], "beyondtahir")
@@ -48,19 +48,20 @@ class WorkInstallationTests(unittest.TestCase):
             self.assertIsNone(plugin.testzip())
             self.assertIsNone(skill.testzip())
             manifests = {"plugin.json", ".minimax-plugin/plugin.json", ".claude-plugin/plugin.json"}
-            entry = "skills/beyondseo-work/SKILL.md"
-            catalog = "skills/beyondseo-work/references/posting-sites.md"
-            self.assertCountEqual(plugin.namelist(), manifests | {"LICENSE", entry, catalog})
-            work = {k.removeprefix("skills/"): plugin.read(k) for k in (entry, catalog)}
-            work["beyondseo-work/LICENSE"] = plugin.read("LICENSE")
-            self.assertCountEqual(skill.namelist(), work)
-            for key, data in work.items():
-                self.assertEqual(skill.read(key), data)
+            entry = "skills/beyondseo/SKILL.md"
+            self.assertLessEqual(len(plugin.namelist()), 200)
+            self.assertLessEqual(len(skill.namelist()), 200)
+            self.assertIn(entry, plugin.namelist())
+            self.assertEqual(
+                {n for n in plugin.namelist() if not n.startswith("skills/beyondseo/")}, manifests
+            )
             for name in plugin.namelist():
-                self.assertEqual(
-                    plugin.read(name), (ROOT / "plugins/beyondseo" / name).read_bytes()
-                )
                 self.assertFalse((plugin.getinfo(name).external_attr >> 16) & 0o111)
+                if name.endswith(".json"):
+                    self.assertIsInstance(json.loads(plugin.read(name)), dict)
+            for name in skill.namelist():
+                self.assertTrue(name.startswith("beyondseo-work/"))
+                self.assertTrue(name.endswith((".md", ".csv", ".json", "/LICENSE")), name)
             mini = json.loads(plugin.read(".minimax-plugin/plugin.json"))
             self.assertEqual(mini["schemaVersion"], 1)
             self.assertEqual(mini["skills"], [entry])
@@ -73,13 +74,39 @@ class WorkInstallationTests(unittest.TestCase):
             ui = portable["extensions"]["com.openai"]["interface"]
             self.assertLessEqual(len(ui["shortDescription"]), 30)
             self.assertEqual(ui["displayName"], "BeyondSEO")
-            text = plugin.read(entry).decode("utf-8")
-            self.assertTrue(text.startswith("---\nname: beyondseo-work\n"))
-            self.assertIn(f'version: "{portable["version"]}"', text)
-            self.assertIn("current conversation", text)
+            self.assertEqual(plugin.read(entry), (ROOT / "SKILL.md").read_bytes())
+            text = skill.read("beyondseo-work/SKILL.md")
+            self.assertTrue(text.startswith(b"---\nname: beyondseo-work\n"))
+            self.assertIn(f'version: "{portable["version"]}"', text.decode())
+            self.assertIn(b"current conversation", text)
             single = (self.output / "beyondseo-work.md").read_bytes()
-            self.assertTrue(single.startswith(plugin.read(entry)))
-            self.assertIn(plugin.read(catalog), single)
+            self.assertTrue(single.startswith(text))
+            self.assertIn(skill.read("beyondseo-work/references/posting-sites.md"), single)
+
+    def test_complete_library_and_native_plugin(self):
+        with (
+            zipfile.ZipFile(self.output / "beyondseo-plugin.zip") as plugin,
+            zipfile.ZipFile(self.output / "beyondseo-work.zip") as work,
+            zipfile.ZipFile(self.output / "beyondseo-skill.zip") as original,
+        ):
+            for name in original.namelist():
+                path = name.removeprefix("beyondseo/")
+                if path.startswith(("playbooks/", "references/", "docs/")):
+                    self.assertEqual(work.read("beyondseo-work/" + path), original.read(name))
+                if path.endswith("/posting-sites.json"):
+                    data = json.loads(plugin.read("skills/" + name))
+                    self.assertEqual(data["sites"], json.loads(original.read(name)))
+                elif path not in {".gitignore", "assets/README.md", "beyondseo-install.json"}:
+                    self.assertEqual(plugin.read("skills/" + name), original.read(name))
+            with tempfile.TemporaryDirectory() as target:
+                plugin.extractall(target)
+                script = Path(target) / "skills/beyondseo/scripts/backlink_sources.py"
+                proc = subprocess.run(
+                    [sys.executable, "-X", "utf8", str(script), "--format", "json"],
+                    capture_output=True,
+                    check=True,
+                )
+                self.assertEqual(len(json.loads(proc.stdout)), 206)
 
     def test_full_skill_and_public_links_remain_usable(self):
         full = self.output / "beyondseo-skill.zip"

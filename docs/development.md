@@ -42,9 +42,9 @@ From reviewed source, run:
 
 ```sh
 python3 scripts/validate_skill.py
-python3 scripts/build_skill.py --out ../release-assets/beyondseo-skill.zip
+python3 tools/build_release.py --out ../release-assets
 ```
 
-The builder keeps the complete runtime and resources under one `beyondseo/` folder and emits a SHA-256 sidecar. Developer tests and local environments stay outside the bundle. Existing output archives are preserved. Check that the archive, tag and version fields describe the same source before attaching the ZIP and checksum to a release. Runtime tests, a format check and a host's installation decision establish different things; report their results separately.
+Run the release builder in a source checkout. It creates the native skill, its `.skill` copy, the complete plugin, the script-free Work skill, a single chat attachment and checksums. Use a new output folder. To build only the native skill, use `python3 scripts/build_skill.py --out ../beyondseo-skill.zip`. Developer tests and local environments stay outside the bundle. Existing output archives are preserved. Check that the archive, tag and version fields describe the same source before attaching the ZIP and checksum to a release. Runtime tests, a format check and a host's installation decision establish different things; report their results separately.
 
 See [Contributing](../CONTRIBUTING.md) for change descriptions and [Security](../SECURITY.md) for reporting vulnerabilities.
