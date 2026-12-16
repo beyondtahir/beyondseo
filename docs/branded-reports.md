@@ -13,7 +13,7 @@ python3 scripts/run.py present --input /path/to/client/report-content.json \
   --out /path/to/client/deliverable
 ```
 
-Windows uses `py -3` in place of `python3`. Outputs are `report.pdf`, self-contained `report.html`, and `report.manifest.json` with export status and checksums. Files stay local. Choose a fresh folder; `--overwrite` deliberately replaces an earlier export.
+Windows uses `py -3` in place of `python3`. Outputs are `report.pdf`, self-contained `report.html`, and `report.manifest.json` with export status and checksums. Files stay local. Choose a fresh folder for each client. Use `--overwrite` to replace an earlier report set. When switching to a single format, the exporter removes the other version only if its checksum matches the previous manifest. If the other file was edited or its origin is unclear, choose a fresh folder.
 
 For a private Search Console CSV review, first use [search-performance](operations.md#review-search-console-exports), then run `present --performance /path/to/search-performance.json --out /path/to/client/deliverable`. The report presents supplied table rows and coverage limits; it does not establish causation or complete site totals.
 
@@ -26,9 +26,9 @@ python3 scripts/run.py present --audit /path/to/client/audit.json \
   --out /path/to/client/audit-deliverable
 ```
 
-This preserves findings, URLs, dates, claim types, priority rationale, actions, acceptance checks and uncertainty. It does not invent an executive judgment, competitor research or missing measurements. For a complete strategy report, the assistant prepares reviewed content JSON from the audit and other captured research first.
+This preserves findings, URLs, dates, claim types, priority rationale, actions, acceptance checks and uncertainty. The scope table shows recorded page attempts, usable and partial inspections, failures and pending URLs. Partial inspections are a subset of usable inspections. For a complete strategy report, the assistant prepares reviewed content JSON from the audit and other captured research first.
 
-`--format html` needs no PDF library. `--format pdf` requests only PDF. The default `both` retains usable HTML if the PDF renderer is unavailable and returns a partial status with the reason. An explicitly overwritten, outdated PDF is removed in that case so it cannot be mistaken for the new report. The existing `report --out` command still regenerates raw crawl exports; `present` is the client-facing design step.
+`--format html` needs no PDF library. `--format pdf` requests only PDF. The default `both` retains usable HTML if the renderer is unavailable, the font lacks required characters or a block cannot fit. Check the manifest for `html_only` and the reason. In that case an explicit overwrite removes the outdated PDF. A failed PDF-only request leaves the previous report set in place. Run `report --out` to regenerate raw crawl exports.
 
 ## Write the content first
 

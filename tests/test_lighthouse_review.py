@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from beyondseo.cli import main
+from beyondseo.reports import from_lighthouse
 from beyondseo.review import lighthouse_review
 
 
@@ -60,6 +61,12 @@ class LighthouseReviewTests(unittest.TestCase):
         self.assertTrue(
             all(row["value"] is None and row["status"] == "run_failed" for row in result["metrics"])
         )
+        result["performance_score_0_to_100"] = 99
+        result["metrics"][0].update(status="observed", value=1000, display_value="1.0 s")
+        rendered = json.dumps(from_lighthouse(result))
+        self.assertIn("Lighthouse run failed", rendered)
+        self.assertNotIn("99/100", rendered)
+        self.assertNotIn("1.0 s", rendered)
 
     def test_bad_numbers_and_not_applicable_are_not_measurements(self):
         self.write(

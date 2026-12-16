@@ -195,7 +195,11 @@ def parser(extensions=True):
     source.add_argument("--lighthouse", type=Path, help="Private lighthouse-review.json evidence.")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--format", choices=["both", "html", "pdf"], default="both")
-    p.add_argument("--overwrite", action="store_true")
+    p.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace the report set, retiring earlier formats verified by the manifest.",
+    )
     p = sub.add_parser(
         "doctor", help="Check runtime; optionally probe target and search separately."
     )
@@ -489,7 +493,7 @@ def main(argv=None):
                 raise ValueError(
                     "Report input exceeds 5 MB; split the report or keep raw evidence in a separate appendix."
                 )
-            data = json.loads(source.read_text(encoding="utf-8"))
+            data = json.loads(source.read_text(encoding="utf-8-sig"))
             if args.audit:
                 data = from_audit(data)
             elif args.performance:
@@ -497,7 +501,7 @@ def main(argv=None):
             elif args.lighthouse:
                 data = from_lighthouse(data)
             result = export_report(data, args.out, args.format, args.overwrite)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
             print("Report export failed: " + str(exc), file=sys.stderr)
             return 2
         print(json.dumps(result, ensure_ascii=False, indent=2))

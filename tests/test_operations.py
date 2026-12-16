@@ -100,6 +100,7 @@ class ReviewTests(unittest.TestCase):
             }
         }
         result = readiness([self.page()], {}, robots, {})
+        self.assertIsNone(result["pages"][0]["robots_path_permissions"]["Googlebot"])
         self.assertEqual(
             result["pages"][0]["ai_robots_policy"]["OAI-SearchBot"]["observed_robots_rule"],
             "unknown",
@@ -143,6 +144,20 @@ class ReviewTests(unittest.TestCase):
         write_json(b / "summary.json", {"seed": "https://competitor.example/"})
         with self.assertRaises(ValueError):
             compare(a, b, self.root / "diff")
+
+    def test_partial_and_redirected_recaptures_do_not_resolve_prior_findings(self):
+        old = self.page("<main>Shown</main>")
+        a = self.snapshot("before", [old], [{"url": self.url, "code": "missing_title"}])
+        for name, page in [
+            ("partial", self.page("<script src='app.js'></script><main>Loading...</main>")),
+            ("redirect", dict(self.page(), final_url=self.url + "other")),
+            ("ready", self.page()),
+        ]:
+            b = self.snapshot(name, [page], [])
+            result = compare(a, b, self.root / "diff")
+            self.assertEqual(
+                bool(result["findings_no_longer_observed_on_comparable_pages"]), name == "ready"
+            )
 
 
 class PublishingTests(unittest.TestCase):

@@ -1,6 +1,8 @@
 import copy
+import hashlib
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,8 +89,73 @@ class ReportTests(unittest.TestCase):
                 )
                 self.assertTrue(label_widths)
                 self.assertTrue(all(width >= 195 for width in label_widths))
+                data = sample()
+                address = "https://example.com/" + "longpath" * 20
+                data["client"] = "a" * 94
+                data["sections"][0]["title"] = "b" * 120
+                data["sections"][0]["blocks"][2]["title"] = address
+                data["sections"][0]["blocks"][1]["items"][0]["label"] = address
+                data["sections"][7]["blocks"][1]["items"][0]["value"] = 123456789012
+                export_report(data, self.out, "html", overwrite=True)
+                page.reload()
+                for width in (320, 360, 768, 1240):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(external, [])
             finally:
                 browser.close()
+
+    def test_callout_source_is_retained_once_and_escaped(self):
+        data = sample()
+        data["sections"][0]["blocks"][2]["source"] = "Page <A> & review"
+        export_report(data, self.out, "html")
+        html = (self.out / "report.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count("Page &lt;A&gt; &amp; review"), 1)
+
+    def test_partial_pdf_is_excluded_from_export_and_manifest(self):
+        def interrupted(data, path):
+            path.write_bytes(b"incomplete")
+            raise PDFUnavailable("layout limitation")
+
+        with patch("beyondseo.reports.pdf_report", side_effect=interrupted):
+            result = export_report(sample(), self.out)
+        self.assertEqual(set(result["files"]), {"report.html"})
+        self.assertFalse((self.out / "report.pdf").exists())
+        self.assertEqual(result, json.loads((self.out / "report.manifest.json").read_bytes()))
+
+    @unittest.skipUnless(PDF_READY, "Install reportlab and pypdf for PDF integration checks.")
+    def test_single_format_update_only_retires_verified_prior_output(self):
+        data = sample()
+        data["sections"] = data["sections"][:1]
+        export_report(data, self.out)
+        for keep, retire in (("html", "pdf"), ("pdf", "html")):
+            result = export_report(data, self.out, keep, overwrite=True)
+            name = "report." + keep
+            self.assertEqual(set(result["files"]), {name})
+            self.assertFalse((self.out / ("report." + retire)).exists())
+            digest = hashlib.sha256((self.out / name).read_bytes()).hexdigest()
+            self.assertEqual(result["files"][name]["sha256"], digest)
+        (self.out / "report.pdf").write_bytes(b"manually edited")
+        with self.assertRaisesRegex(ValueError, "Cannot verify"):
+            export_report(data, self.out, "html", overwrite=True)
+        self.assertEqual((self.out / "report.pdf").read_bytes(), b"manually edited")
+
+    def test_failed_manifest_write_restores_existing_export(self):
+        export_report(sample(), self.out, "html")
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        replace = os.replace
+
+        def fail_new_manifest(src, dst):
+            if Path(dst).name == "report.manifest.json" and Path(src).parent.name != "previous":
+                raise OSError("cannot commit manifest")
+            return replace(src, dst)
+
+        with (
+            patch("beyondseo.reports.os.replace", side_effect=fail_new_manifest),
+            self.assertRaisesRegex(OSError, "cannot commit"),
+        ):
+            export_report(dict(sample(), client="Second example"), self.out, "html", overwrite=True)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in self.out.iterdir()})
 
     def test_failed_explicit_overwrite_does_not_leave_a_stale_pdf(self):
         (self.out / "report.pdf").write_bytes(b"old client's output")
@@ -127,6 +194,92 @@ class ReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Finding needs"):
             export_report(data, self.out)
         self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_blank_evidence_and_non_numeric_placeholders_do_not_pass_as_metrics(self):
+        for invalid in (None, False, " ", float("inf"), float("nan")):
+            data = sample()
+            data["sections"][0]["blocks"][1]["items"][0]["value"] = invalid
+            with self.assertRaisesRegex(ValueError, "finite number"):
+                validate_report(data)
+        data = sample()
+        data["sections"][0]["blocks"][1]["items"][0]["value"] = 0
+        validate_report(data)
+        data["sections"][5]["blocks"][0]["urls"] = [" "]
+        with self.assertRaisesRegex(ValueError, "Finding needs"):
+            validate_report(data)
+
+    def test_audit_scope_includes_zero_inspections_and_missing_input_is_not_clean(self):
+        with self.assertRaisesRegex(ValueError, "audit.json"):
+            from_audit({"target": "https://example.com"})
+        audit = {
+            "target": "https://example.com",
+            "findings": [],
+            "crawl_coverage": {
+                "coverage_limited": False,
+                "coverage": {"attempted": 1, "inspected": 0, "blocked_or_failed": 1},
+            },
+        }
+        scope = from_audit(audit)["sections"][0]["blocks"][1]
+        self.assertEqual(dict(scope["rows"])["Usable inspections"], 0)
+        self.assertEqual(dict(scope["rows"])["Website coverage"], "Limited")
+
+    @unittest.skipUnless(PDF_READY, "Install reportlab and pypdf for PDF integration checks.")
+    def test_long_addresses_chart_labels_and_uneven_columns_preserve_content(self):
+        from pypdf import PdfReader
+
+        data = sample()
+        data["website"] = "https://example.com/" + "directory/" * 75 + "address-end"
+        data["sections"] = [
+            {
+                "title": "Test",
+                "blocks": [
+                    {
+                        "type": "bars",
+                        "source": "Test chart",
+                        "items": [
+                            {"label": "Example query " * 16 + "label-end", "value": 123456789012}
+                        ],
+                    },
+                    {
+                        "type": "table",
+                        "columns": ["Page", "ID"],
+                        "widths": [100, 1],
+                        "rows": [["Table end", "12"]],
+                    },
+                    {"type": "text", "text": "1.2\u202fs"},
+                ],
+            }
+        ]
+        result = export_report(data, self.out)
+        self.assertEqual(result["status"], "complete")
+        pdf = PdfReader(self.out / "report.pdf")
+        content = "".join(page.extract_text() for page in pdf.pages).replace("\n", "")
+        for value in ("address-end", "label-end", "123456789012", "Table end"):
+            self.assertIn(value, content)
+        self.assertIn("1.2\u202fs", (self.out / "report.html").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(PDF_READY, "Install reportlab and pypdf for PDF integration checks.")
+    def test_unprintable_repeated_header_preserves_html_and_explicit_pdf_fails_cleanly(self):
+        data = sample()
+        data["sections"] = [
+            {
+                "title": "Large table",
+                "blocks": [
+                    {
+                        "type": "table",
+                        "columns": ["Heading " * 1400, "Notes"],
+                        "rows": [["Final", "row"]],
+                    }
+                ],
+            }
+        ]
+        result = export_report(data, self.out)
+        self.assertEqual(result["status"], "html_only")
+        self.assertIn("Final", (self.out / "report.html").read_text(encoding="utf-8"))
+        with self.assertRaises(PDFUnavailable):
+            export_report(data, self.out, "pdf", overwrite=True)
+        self.assertTrue((self.out / "report.html").exists())
+        self.assertFalse((self.out / "report.pdf").exists())
 
     def test_audit_adapter_keeps_evidence_and_never_creates_a_score(self):
         finding = {
@@ -192,6 +345,20 @@ class ReportTests(unittest.TestCase):
         for link in pdf.outline:
             number = pdf.get_destination_page_number(link)
             self.assertIn(link.title[4:], pdf.pages[number].extract_text().replace("\n", " "))
+
+    @unittest.skipUnless(PDF_READY, "Install reportlab and pypdf for PDF integration checks.")
+    def test_last_finding_source_stays_with_coverage_on_page_break(self):
+        from pypdf import PdfReader
+
+        data = sample()
+        data["sections"] = [data["sections"][5]]
+        finding = data["sections"][0]["blocks"][0]
+        finding["limits"] = "Scope limit for this capture. " * 25
+        finding["source"] = "Source retained"
+        export_report(data, self.out, "pdf")
+        final = PdfReader(self.out / "report.pdf").pages[-1].extract_text()
+        self.assertIn("Source retained", final)
+        self.assertIn("Scope limit", final)
 
     @unittest.skipUnless(PDF_READY, "Install reportlab and pypdf for PDF integration checks.")
     def test_long_table_paginated_without_losing_last_row(self):

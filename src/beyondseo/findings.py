@@ -198,31 +198,54 @@ def audit_report(crawl, out, profile=None, discovery=None, reviewed_findings=())
     }
     Path(out).mkdir(parents=True, exist_ok=True)
     write_json(Path(out) / "audit.json", result)
+
+    def display(value):
+        if isinstance(value, list):
+            return "; ".join(display(item) for item in value) or "Not recorded"
+        if value is None:
+            return "Not recorded"
+        return str(value).replace("<", "&lt;").replace(">", "&gt;").replace("\n", " ")
+
     lines = [
         "# Website audit",
+        "",
+        f"Target: {display(result['target'])}",
+        "",
+        f"Created: {result['created_at']}",
         "",
         result["note"],
         "",
         f"Search discovery: {result['discovery_status']}",
         "",
     ]
+    coverage = summary.get("coverage") or {}
+    if coverage.get("inspected") is not None:
+        lines.extend([f"Usable inspections: {coverage['inspected']}.", ""])
+    if coverage.get("note"):
+        lines.extend([display(coverage["note"]), ""])
+    if not rows:
+        lines.extend(["No material findings supplied. Check capture and scope limits.", ""])
     for row in rows:
         lines += [
-            f"## {row.get('code', 'Reviewed finding')} — {row['priority']}",
+            f"## {display(row.get('title') or row.get('code', 'Reviewed finding'))} — {display(row['priority'])}",
             "",
-            "URLs: " + ", ".join(row["affected_urls"]),
+            "URLs: " + display(row["affected_urls"]),
             "",
-            row["observation"],
+            display(row["observation"]),
             "",
-            f"Evidence date: {row['captured_at']}; {row['claim_type']}.",
+            f"Evidence date: {display(row['captured_at'])}. Claim: {row['claim_type']}.",
             "",
-            row["why_it_matters"],
+            "Sources: " + display([ref["url"] for ref in row["evidence_refs"]]),
             "",
-            "Action: " + row["recommended_action"],
+            display(row["why_it_matters"]),
             "",
-            "Verify: " + row["acceptance_check"],
+            "Priority rationale: " + display(row["priority_rationale"]),
             "",
-            "Limits: " + str(row["uncertainty"]),
+            "Action: " + display(row["recommended_action"]),
+            "",
+            "Verify: " + display(row["acceptance_check"]),
+            "",
+            "Limits: " + display(row["uncertainty"]),
             "",
         ]
     (Path(out) / "audit.md").write_text("\n".join(lines), encoding="utf-8")

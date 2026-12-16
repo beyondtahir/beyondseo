@@ -160,11 +160,18 @@ def readiness(pages, summary, robots, sitemaps):
             v for v in controls if re.search(r"nosnippet|max-snippet\s*:\s*0(?:\D|$)", v, re.I)
         ]
         evidence = robots.get(origin(url))
+        readable_rules = bool(
+            evidence
+            and not evidence.get("blocked")
+            and not evidence.get("error")
+            and not evidence.get("text_truncated")
+            and len(evidence.get("text", "").encode("utf-8")) < 512_000
+        )
         policies = {}
         for agent in ("Googlebot", "Bingbot"):
             policies[agent] = (
                 None
-                if not evidence or evidence.get("blocked")
+                if not readable_rules or evidence.get("status", 200) != 200
                 else RobotsRules(evidence.get("text", ""), agent=agent).allowed(url)
             )
         ai_purposes = {
@@ -176,14 +183,7 @@ def readiness(pages, summary, robots, sitemaps):
         }
         ai_policies = {}
         for agent, purpose in ai_purposes.items():
-            available = bool(
-                evidence
-                and not evidence.get("blocked")
-                and not evidence.get("error")
-                and evidence.get("status") == 200
-                and not evidence.get("text_truncated")
-                and len(evidence.get("text", "").encode("utf-8")) < 512_000
-            )
+            available = readable_rules and evidence.get("status") == 200
             allowed = (
                 RobotsRules(evidence.get("text", ""), agent=agent).allowed(url)
                 if available
@@ -207,20 +207,21 @@ def readiness(pages, summary, robots, sitemaps):
                 "That crawler may be unable to discover current page content.",
                 "Review the exact rule and its purpose; changing our crawl override does not change search-engine access.",
             )
+        markup_inspected = quality["usable"] and representation != "host_page_text"
         entries.append(
             {
                 "url": page["url"],
                 "final_url": url,
                 "representation": representation,
                 "status": page.get("status"),
-                "main_words": data.get("word_count", 0),
-                "body_words": data.get("body_word_count", 0),
+                "main_words": data.get("word_count") if quality["usable"] else None,
+                "body_words": data.get("body_word_count") if markup_inspected else None,
                 "in_observed_sitemap": None
                 if page.get("imported_capture")
                 else (page["url"] in listed or url in listed),
-                "schema_types": data.get("schema_types", []),
-                "microdata_types": data.get("microdata_types", []),
-                "schema_errors": data.get("jsonld_errors", []),
+                "schema_types": data.get("schema_types", []) if markup_inspected else None,
+                "microdata_types": data.get("microdata_types", []) if markup_inspected else None,
+                "schema_errors": data.get("jsonld_errors", []) if markup_inspected else None,
                 "robots_path_permissions": policies,
                 "ai_robots_policy": ai_policies,
                 "snippet_controls_to_review": snippet_controls,
@@ -276,11 +277,22 @@ def export_readiness(out, pages=None, summary=None, robots=None, sitemaps=None):
         "Start with access problems on important pages, then review the content and proof that answer your customers' questions.",
     ]
     for p in result["pages"]:
+        words = (
+            "Main content was not measured."
+            if p["main_words"] is None
+            else f"Captured {p['main_words']} main-content words using {p['representation']}."
+        )
+        types = (
+            "not inspected"
+            if p["schema_types"] is None
+            else ", ".join(dict.fromkeys(p["schema_types"] + p["microdata_types"]))
+            or "none observed"
+        )
         lines += [
             "",
             "## " + p["url"],
             "",
-            f"Captured {p['main_words']} main-content words using {p['representation']}. Schema types: {', '.join(p['schema_types']) or 'none observed'}.",
+            f"{words} Schema types: {types}.",
         ]
         for item in p["observations"]:
             lines += [
@@ -322,6 +334,8 @@ def page_snapshot(page):
         "description": data.get("meta_description"),
         "h1": data.get("headings", {}).get("h1", []),
         "content_hash": data.get("content_sha256"),
+        "complete_capture": capture_quality(page)["absence_supported"]
+        and not missing_content(page),
         "canonical": data.get("canonical", []),
         "noindex": signals["googlebot_noindex_observed"],
         "schema_types": data.get("schema_types", []),
@@ -361,6 +375,9 @@ def compare(before, after, out):
         and not left[u]["error"]
         and not right[u]["error"]
         and left[u]["status"] == right[u]["status"] == 200
+        and left[u]["final_url"] == right[u]["final_url"]
+        and left[u]["complete_capture"]
+        and right[u]["complete_capture"]
         and left[u]["representation"] == right[u]["representation"]
         and not left[u]["render_error"]
         and not right[u]["render_error"]
@@ -371,7 +388,13 @@ def compare(before, after, out):
         "seed": sa["seed"],
         "before_at": sa.get("exported_at"),
         "after_at": sb.get("exported_at"),
-        "coverage_limited": bool(sa.get("coverage_limited") or sb.get("coverage_limited")),
+        "coverage_limited": bool(
+            sa.get("coverage_limited", True)
+            or sb.get("coverage_limited", True)
+            or any(
+                not page["complete_capture"] for pages in (left, right) for page in pages.values()
+            )
+        ),
         "configuration_changed": sa.get("configuration") != sb.get("configuration"),
         "changed_pages": changed,
         "newly_observed_urls": sorted(right.keys() - left.keys()),
@@ -521,8 +544,9 @@ def search_performance(
         for name, values in selected:
             if (
                 values["impressions"] < minimum_impressions
-                or values["ctr_percent"] is None
-                or values["ctr_percent"] > maximum_ctr
+                or not values["impressions"]
+                # The displayed CTR is rounded. Screen the actual ratio.
+                or 100 * values["clicks"] / values["impressions"] > maximum_ctr
             ):
                 continue
             action = (
@@ -680,6 +704,8 @@ def search_performance(
         lines += [
             "",
             "## Comparison",
+            "",
+            "Previous period: " + safe(result["previous_period_label"]),
             "",
             "User-provided comparison context: " + safe(comparison_context),
             "",

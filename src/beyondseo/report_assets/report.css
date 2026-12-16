@@ -1,7 +1,7 @@
 :root { --ink: #151515; --red: #991b1b; --muted: #595959; --paper: #f5f3f1; --rule: #dddad7; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #e7e5e3; color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.6; }
-main { max-width: 880px; margin: 44px auto; }
+main { max-width: 880px; margin: 44px auto; overflow-wrap: anywhere; }
 section, nav { background: white; padding: 64px; margin-bottom: 28px; }
 .cover { position: relative; padding-bottom: 28px; border-right: 12px solid var(--red); }
 .logo { width: 300px; height: auto; display: block; margin: -12px 0 30px -7px; }
@@ -48,9 +48,9 @@ tbody tr:nth-child(even) { background: var(--paper); }
 .metrics > div { flex: 1; padding: 24px 14px; background: var(--paper); }
 .metrics strong { display: block; color: var(--red); font-size: 33px; line-height: 1.2; letter-spacing: -1px; overflow-wrap: anywhere; }
 .metrics span { display: block; font-size: 12px; margin-top: 13px; }
-.bars-chart > div { display: grid; grid-template-columns: minmax(0, 1fr) 55px; gap: 7px 16px; margin-bottom: 19px; }
+.bars-chart > div { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); gap: 7px 16px; margin-bottom: 19px; }
 .bars-chart label { grid-column: 1; grid-row: 1; font-size: 13px; font-weight: bold; overflow-wrap: anywhere; }
-.bars-chart b { grid-column: 2; grid-row: 1; text-align: right; font-size: 14px; }
+.bars-chart b { grid-column: 2; grid-row: 1; min-width: 55px; text-align: right; font-size: 14px; }
 .bar { grid-column: 1 / -1; grid-row: 2; background: var(--paper); height: 12px; }
 .bar i { display: block; height: 12px; background: var(--red); }
 .finding { border-top: 1px solid var(--rule); padding-top: 12px; }

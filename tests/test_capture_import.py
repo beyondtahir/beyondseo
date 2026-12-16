@@ -118,9 +118,17 @@ class CaptureImportTests(unittest.TestCase):
         self.assertIsNone(packet["page_evidence"][0]["schema_types"])
         self.assertEqual([f["code"] for f in report["findings"]], ["capture_incomplete"])
         finding = report["findings"][0]["evidence_refs"][0]
+        markdown = (self.root / "audit/audit.md").read_text(encoding="utf-8")
+        self.assertIn("Priority rationale:", markdown)
+        self.assertIn("Sources: https://example.com/", markdown)
+        self.assertNotIn("Limits: [", markdown)
         self.assertEqual(finding["representation"], "host_page_text")
         self.assertEqual(finding["text_path"], page["text_path"])
         readiness = read_json(self.out / "readiness.json")
+        self.assertIsNone(readiness["pages"][0]["schema_types"])
+        self.assertIn(
+            "Schema types: not inspected", (self.out / "readiness.md").read_text(encoding="utf-8")
+        )
         self.assertIsNone(readiness["pages"][0]["index_signals_selected"]["indexability_candidate"])
 
     def test_browser_access_screen_is_not_a_usable_text_capture(self):

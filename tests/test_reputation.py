@@ -7,7 +7,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from beyondseo.backlinks import source_rows
-from beyondseo.reputation import assess, import_search_html, reputation, search_plan, source_score
+from beyondseo.reputation import (
+    assess,
+    export_assessment,
+    import_search_html,
+    reputation,
+    search_plan,
+    source_score,
+)
 
 TARGET = "https://example.com/"
 
@@ -154,6 +161,12 @@ class ReputationTests(unittest.TestCase):
         result = self.assess([row])
         self.assertIsNone(result["score"])
         self.assertIsNone(result["estimated_total_backlinks"])
+        with tempfile.TemporaryDirectory() as folder:
+            export_assessment(result, folder)
+            text = (Path(folder) / "reputation.md").read_text(encoding="utf-8")
+            self.assertIn("withheld", text)
+            self.assertIn("Sensitivity range: unavailable", text)
+            self.assertNotIn("None", text)
 
     def test_readable_unrelated_source_scores_zero_within_sample(self):
         row = source(link=False, mention=False)

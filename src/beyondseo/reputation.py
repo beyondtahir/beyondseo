@@ -303,13 +303,27 @@ def assess(verification, related_hosts=(), requested_search_pages=5):
 
 def export_assessment(result, out):
     out = Path(out)
+    headline = (
+        f"{result['score']} / 100 — {result['score_status']}"
+        if result["score"] is not None
+        else "withheld because no link checks were conclusive"
+    )
+    bounds = result["score_range"]
+    sensitivity = f"{bounds[0]} to {bounds[1]}" if bounds is not None else "unavailable"
+    diagnostic = (
+        f"Diagnostic sample quality before evidence adjustment: {result['sample_quality_estimate']}, range {result['sample_quality_range']}. This is not the headline score or an overall site rating."
+        if result["sample_quality_estimate"] is not None
+        else "There was insufficient evidence to estimate sample quality."
+    )
     lines = [
         "# BeyondSEO Reputation Score",
         "",
         "**Conservative score for the evidence we could establish.**",
         "",
-        f"Evidence-supported score: {result['score'] if result['score'] is not None else 'withheld'} / 100 — {result['score_status']}.",
-        f"Sensitivity range: {result['score_range']}; confidence: {result['confidence']}.",
+        f"Model {result['model_version']}. Checked {result['checked_at']}.",
+        "",
+        f"Evidence-supported score: {headline}.",
+        f"Sensitivity range: {sensitivity}. Confidence: {result['confidence']}.",
         "",
         result["range_meaning"],
         "",
@@ -326,13 +340,15 @@ def export_assessment(result, out):
         "",
         f"Evidence factor: {result['evidence_adjustment']['factor']}; confidence ceiling: {result['evidence_adjustment']['confidence_ceiling']}/100. Limits: {', '.join(result['evidence_adjustment']['limiting_factors']) or 'none within the recorded sample'}.",
         "",
-        f"Diagnostic sample quality before evidence adjustment: {result['sample_quality_estimate']}, range {result['sample_quality_range']}. This is not the headline score or an overall site rating.",
+        diagnostic,
         "",
         "## Strongest observed backlink pages",
         "",
     ]
     lines += [
-        f"- {r['source_url']} — supported source-quality points {r['supported_quality_points']}/100; possible rubric range {r['quality_range']}; {r['relationship']}; {r['representation']}."
+        f"- {r['source_url']} — supported source-quality points {r['supported_quality_points']}/100; possible rubric range {r['quality_range']}; {r['relationship']}; {r['representation'] or 'capture type unknown'}."
+        if r["eligible_evidence"]
+        else f"- {r['source_url']} — link observed on a possible missing-content page. Excluded from scoring."
         for r in result["top_backlinks"]
     ]
     if not result["top_backlinks"]:

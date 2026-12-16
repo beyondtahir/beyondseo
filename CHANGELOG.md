@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.13.1 — Report accuracy and reliable exports
+
+16 December 2026
+
+- Keep sources visible in HTML callouts, wrap long page addresses and chart labels, and preserve readable HTML if a block cannot fit in the PDF.
+- Keep reports from different runs separate when switching formats. Restore the earlier export if replacing the files fails.
+- Use the actual click-through rate for Search Console filters. Include supplied average positions, impression changes and capture limits, and skip comparisons without a previous export.
+- Show audit coverage, priority reasons and missing measurements. Withhold failed Lighthouse results and avoid marking findings as resolved after partial captures or changed destinations.
+- Clarify the difference between proxy support, a failed address lookup and a nonpublic destination in the crawler guide.
+
 ## 2.13.0 — Install BeyondSEO in Work without a terminal
 
 16 December 2026

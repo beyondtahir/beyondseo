@@ -2,7 +2,7 @@
 name: beyondseo-work
 description: Use BeyondSEO to audit websites, improve page copy, compare competitors and plan backlinks from public pages or supplied material. Works without Python.
 metadata:
-  version: "2.13.0"
+  version: "2.13.1"
   author: Muhammad Tahir Ashraf
 ---
 

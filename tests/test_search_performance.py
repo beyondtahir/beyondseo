@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from beyondseo.cli import main
+from beyondseo.reports import from_performance
 from beyondseo.review import search_performance
 
 
@@ -69,6 +70,21 @@ class SearchPerformanceTests(unittest.TestCase):
         self.assertFalse(result["comparison_verified"])
         self.assertIn("not zero", result["comparison_note"])
         self.assertIn("https://example.com/a", result["matched_changes"][0]["dimension_value"])
+        comparison = from_performance(result)["sections"][-1]["blocks"][-1]
+        self.assertEqual(comparison["rows"][0][-2:], ["20", "200"])
+
+    def test_screening_precedes_display_rounding_and_context_does_not_invent_history(self):
+        self.write(
+            self.current,
+            "Query,Clicks,Impressions,Position\nabove,20,999,7.4\nexact,20,1000,\n",
+        )
+        result = search_performance(self.current, self.out, "query", comparison_context="Current")
+        self.assertEqual([r["dimension_value"] for r in result["review_candidates"]], ["exact"])
+        report = from_performance(result)
+        self.assertEqual(len(report["sections"]), 2)
+        table = report["sections"][0]["blocks"][-1]
+        self.assertEqual(table["columns"][-1], "Avg. position")
+        self.assertEqual([r[-1] for r in table["rows"]], ["Unknown", 7.4])
 
     def test_branded_html_report_preserves_evidence_and_limits(self):
         self.write(
@@ -130,6 +146,7 @@ class SearchPerformanceTests(unittest.TestCase):
         first, second = result["review_candidates"]
         self.assertEqual(first["crawl_evidence"]["observed_title"], "Observed title")
         self.assertFalse(first["crawl_evidence"]["complete_for_absence_claims"])
+        self.assertIn("Possible JavaScript shell", json.dumps(from_performance(result)))
         self.assertFalse(second["crawl_evidence"]["usable"])
         self.assertNotIn("observed_title", second["crawl_evidence"])
         self.assertIn(
