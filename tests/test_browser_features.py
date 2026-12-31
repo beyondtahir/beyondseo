@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import unittest
 
@@ -8,6 +9,9 @@ from beyondseo.extract import extract
 from beyondseo.render import needs_browser
 
 
+@unittest.skipUnless(
+    importlib.util.find_spec("playwright"), "Optional Playwright is not installed"
+)
 class BrowserFeatureTests(CrawlerTests):
     # Reuse the local server/fixtures; inherited cases are deliberately excluded below.
     def test_auto_mode_renders_shell_and_exports_content(self):
@@ -163,8 +167,46 @@ class ContentTests(unittest.TestCase):
 
 def load_tests(loader, tests, pattern):
     suite = unittest.TestSuite()
-    for cls in (BrowserFeatureTests, ContentTests):
+    for cls in (BrowserFeatureTests, ContentTests, MarkdownEdgeCaseTests, ConfigValidationTests):
         for name in cls.__dict__:
             if name.startswith("test_"):
                 suite.addTest(cls(name))
     return suite
+
+
+class MarkdownEdgeCaseTests(unittest.TestCase):
+    def test_images_lists_quotes_and_definitions_survive(self):
+        html = (
+            "<main><p>Intro</p><img src='/cat.jpg' alt='A cat'>"
+            "<ol start='5'><li>five</li><li value='9'>nine</li></ol>"
+            "<blockquote><p>quoted words</p></blockquote><hr>"
+            "<dl><dt>Term</dt><dd>Definition</dd></dl>"
+            "<p><del>old price</del> new price</p></main>"
+        )
+        md = markdown_from_html(html, "https://example.com/guide")
+        for item in [
+            "![A cat](https://example.com/cat.jpg)",
+            "5. five",
+            "9. nine",
+            "> quoted words",
+            "---",
+            "Term\n:   Definition",
+            "~~old price~~",
+        ]:
+            self.assertIn(item, md)
+
+
+class ConfigValidationTests(unittest.TestCase):
+    def test_unbounded_or_non_integer_limits_are_rejected(self):
+        from beyondseo.network import Config
+
+        for kwargs in (
+            {"retries": 100000},
+            {"timeout": 1e9},
+            {"delay": 3600},
+            {"max_depth": 100000},
+            {"max_pages": True},
+            {"workers": 4.5},
+        ):
+            with self.assertRaises(ValueError, msg=str(kwargs)):
+                Config("https://example.com", **kwargs)

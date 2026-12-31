@@ -1,4 +1,5 @@
 import csv
+import importlib.util
 import json
 import tempfile
 import threading
@@ -215,6 +216,9 @@ class TrialRegressionTests(unittest.TestCase):
         result = self.verify("/loop", mode="http")
         self.assertEqual(result["access"]["code"], "redirect_loop")
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("playwright"), "Optional Playwright is not installed"
+    )
     def test_auto_verifies_late_link_on_text_rich_page(self):
         result = self.verify("/late")
         self.assertEqual(result["verification"], "link_observed")
@@ -225,6 +229,9 @@ class TrialRegressionTests(unittest.TestCase):
         result = self.verify("/failed")
         self.assertEqual(result["verification"], "unverified_access")
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("playwright"), "Optional Playwright is not installed"
+    )
     def test_export_uses_rendered_titles_and_flags_missing_destination(self):
         self.crawl(
             "/",

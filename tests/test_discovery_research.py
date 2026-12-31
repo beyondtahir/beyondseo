@@ -1,7 +1,9 @@
 """Offline regression fixtures: no search provider or client domain is contacted."""
 
 import json
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -333,11 +335,16 @@ class DiscoveryTests(unittest.TestCase):
     def test_doctor_preserves_execution_error(self):
         from beyondseo.doctor import environment_report
 
+        # Fake the optional module so this runs with or without Playwright.
+        fake = types.ModuleType("playwright.sync_api")
+        fake.sync_playwright = Mock(
+            side_effect=PermissionError("Permission denied: chromium")
+        )
         with (
             patch("importlib.metadata.version", return_value="1.0"),
-            patch(
-                "playwright.sync_api.sync_playwright",
-                side_effect=PermissionError("Permission denied: chromium"),
+            patch.dict(
+                sys.modules,
+                {"playwright": types.ModuleType("playwright"), "playwright.sync_api": fake},
             ),
         ):
             result = environment_report()

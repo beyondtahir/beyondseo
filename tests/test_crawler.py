@@ -306,6 +306,16 @@ class CrawlerTests(unittest.TestCase):
         self.assertNotEqual(
             normalize_url("https://example.com/a"), normalize_url("https://example.com/a/")
         )
+        # Dot segments name the same resource; encoded dots must not
+        # smuggle a distinct crawl identity past normalization.
+        self.assertEqual(
+            normalize_url("https://example.com/a/b/../c/./d"), "https://example.com/a/c/d"
+        )
+        self.assertEqual(
+            normalize_url("https://example.com/%2e%2e/admin"), "https://example.com/admin"
+        )
+        self.assertEqual(normalize_url("https://example.com/a/.."), "https://example.com/")
+        self.assertIsNone(normalize_url("https://example.com:0/"))
 
     def test_private_address_default(self):
         with self.assertRaises(ValueError):
@@ -347,6 +357,18 @@ class CrawlerTests(unittest.TestCase):
             {"content-type": "text/html; charset=utf-8"},
         )
         self.assertEqual(d["title"], "اردو café")
+        # JSON-LD type parameters and srcset-only images are real-world
+        # shapes an audit must not silently drop.
+        d = extract(
+            '<script type="application/ld+json; charset=utf-8">'
+            '{"@type":"Article"}</script>'
+            '<img srcset="/small.jpg 480w, /large.jpg 960w" alt="Hero">'
+            '<picture><source srcset="/hero.webp"><img alt="Picture"></picture>',
+            "https://example.com/page",
+        )
+        self.assertEqual(d["schema_types"], ["Article"])
+        self.assertEqual(d["images"][0]["src"], "https://example.com/small.jpg")
+        self.assertEqual(d["images"][1]["src"], "https://example.com/hero.webp")
 
     def test_agent_specific_noindex(self):
         d = extract('<meta name="bingbot" content="noindex"><title>A</title>', self.root)
