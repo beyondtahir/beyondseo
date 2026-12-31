@@ -43,11 +43,45 @@ def markdown_from_html(html, base_url):
             return fence + " " + raw + " " + fence
         if name in ("ul", "ol"):
             lines = []
-            for i, li in enumerate(node.find_all("li", recursive=False), 1):
+            try:
+                start = int(node.get("start", 1))
+            except (TypeError, ValueError):
+                start = 1
+            for i, li in enumerate(node.find_all("li", recursive=False), start):
                 value = "".join(walk(c, depth + 1) for c in li.children).strip()
-                marker = str(i) + ". " if name == "ol" else "- "
+                if name == "ol":
+                    try:
+                        i = int(li.get("value", i))
+                    except (TypeError, ValueError):
+                        pass
+                    marker = str(i) + ". "
+                else:
+                    marker = "- "
                 lines.append("  " * depth + marker + value)
             return "\n" + "\n".join(lines) + "\n"
+        if name == "img":
+            src = node.get("src") or node.get("data-src") or ""
+            if not src and node.get("srcset"):
+                src = node["srcset"].split(",")[0].strip().split(" ")[0]
+            if not src:
+                return ""
+            href = urljoin(base_url, src)
+            if urlsplit(href).scheme not in ("https", "http"):
+                return ""
+            alt = escape(re.sub(r"\s+", " ", node.get("alt") or "").strip())
+            return "![" + alt + "](" + href.replace(" ", "%20").replace(")", "%29") + ")"
+        if name == "hr":
+            return "\n\n---\n\n"
+        if name == "blockquote":
+            inner = "".join(walk(c, depth) for c in node.children).strip()
+            quoted = "\n".join("> " + line if line else ">" for line in inner.splitlines())
+            return "\n\n" + quoted + "\n\n"
+        if name == "dl":
+            lines = []
+            for child in node.find_all(["dt", "dd"], recursive=False):
+                value = "".join(walk(c, depth) for c in child.children).strip()
+                lines.append(value if child.name == "dt" else ":   " + value)
+            return "\n\n" + "\n".join(lines) + "\n\n"
         if name == "table":
             rows = []
             for tr in node.find_all("tr"):
@@ -79,9 +113,13 @@ def markdown_from_html(html, base_url):
             return "**" + text.strip() + "**" if text.strip() else ""
         if name in ("em", "i"):
             return "*" + text.strip() + "*" if text.strip() else ""
+        if name in ("del", "s", "strike"):
+            return "~~" + text.strip() + "~~" if text.strip() else ""
+        if name == "figcaption":
+            return "\n\n*" + text.strip() + "*\n\n" if text.strip() else ""
         if name == "br":
             return "\n"
-        if name in ("p", "div", "section", "article", "main", "header", "blockquote"):
+        if name in ("p", "div", "section", "article", "main", "header", "figure"):
             return "\n\n" + text.strip() + "\n\n"
         return text
 

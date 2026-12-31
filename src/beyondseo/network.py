@@ -44,6 +44,24 @@ def percent_normalize(s):
     return re.sub(r"%[a-fA-F0-9]{2}", fix, s)
 
 
+def remove_dot_segments(path):
+    """RFC 3986 section 5.2.4: /a/./b and /a/../b name the same resource
+    as /a/b and /b, so crawl identity must not treat them as distinct."""
+    output = []
+    for segment in path.split("/"):
+        if segment == ".":
+            continue
+        if segment == "..":
+            if output:
+                output.pop()
+            continue
+        output.append(segment)
+    result = "/".join(output)
+    if path.endswith(("/.", "/..")) and not result.endswith("/"):
+        result += "/"
+    return result or "/"
+
+
 def normalize_url(value, base=None, drop_tracking=True):
     try:
         if not isinstance(value, str) or not value.strip():
@@ -55,6 +73,8 @@ def normalize_url(value, base=None, drop_tracking=True):
             return None
         host = p.hostname.rstrip(".").encode("idna").decode("ascii").lower()
         port = p.port
+        if port == 0:
+            return None
         hostpart = "[" + host + "]" if ":" in host else host
         if port and port != (443 if p.scheme.lower() == "https" else 80):
             hostpart += ":" + str(port)
@@ -75,7 +95,7 @@ def normalize_url(value, base=None, drop_tracking=True):
             (
                 p.scheme.lower(),
                 hostpart,
-                percent_normalize(p.path or "/"),
+                remove_dot_segments(percent_normalize(p.path or "/")),
                 percent_normalize(query),
                 "",
             )
@@ -136,11 +156,42 @@ class Config:
             "max_sitemaps",
             "max_query_variants",
             "render_max_requests",
+            "max_depth",
+            "retries",
+            "render_wait_ms",
+        ):
+            value = getattr(self, k)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(k + " must be an integer")
+        for k in (
+            "max_pages",
+            "workers",
+            "max_bytes",
+            "max_discovered",
+            "max_sitemaps",
+            "max_query_variants",
+            "render_max_requests",
         ):
             if getattr(self, k) < 1:
                 raise ValueError(k + " must be positive")
-        if not math.isfinite(self.delay) or not math.isfinite(self.timeout):
-            raise ValueError("delay and timeout must be finite")
+        # Bounded so a typo cannot turn one audit into an unbounded run:
+        # retry waits already stop past 30s, and no single request needs
+        # longer than the documented five-minute ceiling.
+        if self.retries > 10:
+            raise ValueError("retries must be <= 10")
+        if self.max_depth > 50:
+            raise ValueError("max_depth must be <= 50")
+        if (
+            isinstance(self.delay, bool)
+            or isinstance(self.timeout, bool)
+            or not isinstance(self.delay, (int, float))
+            or not isinstance(self.timeout, (int, float))
+            or not math.isfinite(self.delay)
+            or not math.isfinite(self.timeout)
+        ):
+            raise ValueError("delay and timeout must be finite numbers")
+        if self.delay > 60 or self.timeout > 300:
+            raise ValueError("delay must be <= 60s and timeout <= 300s")
         if (
             self.max_depth < 0
             or self.delay < 0

@@ -94,7 +94,10 @@ def extract(html, url, headers=None, selectors=None):
     jsonld_errors = []
     types = set()
     for index, script in enumerate(
-        soup.find_all("script", attrs={"type": re.compile(r"^application/ld\+json$", re.I)})
+        soup.find_all(
+            "script",
+            attrs={"type": re.compile(r"^\s*application/ld\+json\s*(?:;.*)?$", re.I)},
+        )
     ):
         raw = script.string or script.get_text()
         try:
@@ -106,9 +109,20 @@ def extract(html, url, headers=None, selectors=None):
     microdata = sorted(
         {str(t) for n in soup.find_all(itemtype=True) for t in str(n.get("itemtype", "")).split()}
     )
+    def image_src(node):
+        src = node.get("src") or node.get("data-src") or ""
+        if not src and node.get("srcset"):
+            src = node["srcset"].split(",")[0].strip().split(" ")[0]
+        if not src:
+            source = node.find_parent("picture")
+            source = source.find("source", srcset=True) if source else None
+            if source:
+                src = source["srcset"].split(",")[0].strip().split(" ")[0]
+        return absolute(src)
+
     images = [
         {
-            "src": absolute(n.get("src") or n.get("data-src") or ""),
+            "src": image_src(n),
             "raw_src": n.get("src", ""),
             "srcset": n.get("srcset", ""),
             "alt": n.get("alt"),
