@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Normalize dot segments in URLs (including encoded `%2e%2e`) so equivalent
+  addresses share one crawl identity, and reject port 0.
+- Preserve images, ordered-list numbering, blockquotes, horizontal rules,
+  definition lists and deletions in Markdown exports.
+- Recognize JSON-LD blocks whose type carries parameters (for example
+  `application/ld+json; charset=utf-8`) and resolve srcset-only and
+  `<picture>` image sources during extraction.
+- Validate crawl limits as bounded integers/numbers so a typo cannot create
+  an effectively unbounded run.
+- Skip browser-dependent tests cleanly when the optional Playwright package
+  is not installed, instead of failing them.
+
+
 ## 2.13.1 — Report accuracy and reliable exports
 
 16 December 2026
